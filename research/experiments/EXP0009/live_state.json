@@ -1,0 +1,113 @@
+{
+  "symbol": "XAGUSD",
+  "balance": 999.66,
+  "equity": 999.66,
+  "tick_count": 500,
+  "open_position": false,
+  "closed_trades": 3,
+  "daily_realized_pnl": 0.0,
+  "trading_halted": false,
+  "realized_pnl": -0.3399999999999981,
+  "snapshots": [
+    {
+      "symbol": "XAGUSD",
+      "balance": 1000,
+      "equity": 1000,
+      "tick_count": 50,
+      "open_position": false,
+      "closed_trades": 0,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1000,
+      "equity": 1000,
+      "tick_count": 100,
+      "open_position": false,
+      "closed_trades": 0,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1000,
+      "equity": 1000,
+      "tick_count": 150,
+      "open_position": false,
+      "closed_trades": 0,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1019.96,
+      "equity": 1020.24,
+      "tick_count": 200,
+      "open_position": true,
+      "closed_trades": 1,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1009.76,
+      "equity": 1009.76,
+      "tick_count": 250,
+      "open_position": false,
+      "closed_trades": 2,
+      "daily_realized_pnl": -10.2,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1009.76,
+      "equity": 1009.76,
+      "tick_count": 300,
+      "open_position": false,
+      "closed_trades": 2,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1009.76,
+      "equity": 1009.76,
+      "tick_count": 350,
+      "open_position": false,
+      "closed_trades": 2,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1009.76,
+      "equity": 1009.76,
+      "tick_count": 400,
+      "open_position": false,
+      "closed_trades": 2,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 1009.76,
+      "equity": 1009.76,
+      "tick_count": 450,
+      "open_position": true,
+      "closed_trades": 2,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    },
+    {
+      "symbol": "XAGUSD",
+      "balance": 999.66,
+      "equity": 999.66,
+      "tick_count": 500,
+      "open_position": false,
+      "closed_trades": 3,
+      "daily_realized_pnl": 0.0,
+      "trading_halted": false
+    }
+  ]
+}

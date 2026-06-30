@@ -1,0 +1,19 @@
+{
+  "experiment_id": "EXP0004",
+  "type": "optimization",
+  "configs_tested": 432,
+  "best_config_name": "min0.1_max0.3_cd3_dl0.02_hC",
+  "best_min_atr": 0.1,
+  "best_max_atr": 0.3,
+  "best_cooldown_bars": 3,
+  "best_max_daily_loss_pct": 0.02,
+  "best_allowed_hours_name": "hC",
+  "initial_balance": 1000.0,
+  "final_balance": 1085.9,
+  "total_return_pct": 8.59,
+  "total_trades": 72,
+  "win_rate": 37.5,
+  "profit_factor": 1.18,
+  "max_drawdown_pct": -9.56,
+  "expectancy": 1.19
+}

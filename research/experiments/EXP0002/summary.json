@@ -1,0 +1,22 @@
+{
+  "initial_balance": 1000.0,
+  "final_balance": 1085.9,
+  "total_return_pct": 8.59,
+  "win_rate": 37.5,
+  "profit_factor": 1.18,
+  "average_win": 21.21,
+  "average_loss": -10.81,
+  "largest_win": 22.45,
+  "largest_loss": -11.45,
+  "average_trade": 1.19,
+  "max_drawdown_pct": -9.56,
+  "sharpe_ratio": null,
+  "sortino_ratio": null,
+  "expectancy": 1.19,
+  "consecutive_wins": 3,
+  "consecutive_losses": 10,
+  "trades_per_day": 1.5,
+  "total_trades": 72,
+  "wins": 27,
+  "losses": 45
+}

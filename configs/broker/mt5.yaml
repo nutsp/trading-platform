@@ -1,0 +1,6 @@
+symbol: XAGUSD
+timeframe: M15
+count: 500
+
+# Optional: path to terminal64.exe if auto-detect fails
+# terminal_path: C:/Program Files/MetaTrader 5/terminal64.exe

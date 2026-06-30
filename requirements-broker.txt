@@ -1,0 +1,7 @@
+# Deprecated — use the platform-independent market data framework instead.
+#
+#   make marketdata
+#
+# Providers: csv, mt5_export, mock_live (see configs/marketdata/sample.yaml)
+#
+# MetaTrader5 Python package is Windows-only and not required.

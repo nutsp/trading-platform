@@ -1,0 +1,14 @@
+{
+  "walk_forward_pf": 0.5933,
+  "walk_forward_return": -9.56,
+  "out_of_sample_pf": 0.6591,
+  "out_of_sample_return": -2.05,
+  "monte_carlo_probability_of_ruin": 0.0,
+  "validation_score": 30,
+  "verdict": "FAIL",
+  "assessment": "Overfitted",
+  "score_breakdown": {
+    "drawdown": 20,
+    "monte_carlo_ruin": 10
+  }
+}

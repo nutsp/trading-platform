@@ -1,0 +1,27 @@
+provider: mock_live
+symbol: XAGUSD
+timeframe: M15
+
+strategy:
+  name: ema_rsi
+  config:
+    min_atr: 0.1
+    max_atr: 0.3
+    cooldown_bars: 3
+    max_daily_loss_pct: 0.02
+    allowed_hours_name: hC
+
+account:
+  initial_balance: 1000
+  risk_per_trade: 0.01
+  max_open_positions: 1
+  max_daily_loss_pct: 0.02
+
+runtime:
+  poll_interval_seconds: 0
+  max_ticks: 500
+  save_every_ticks: 50
+
+paths:
+  processed_dir: data/processed
+  output_dir: research/experiments

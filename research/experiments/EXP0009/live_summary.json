@@ -1,0 +1,17 @@
+{
+  "symbol": "XAGUSD",
+  "initial_balance": 1000,
+  "final_balance": 999.66,
+  "equity": 999.66,
+  "total_return_pct": -0.03,
+  "realized_pnl": -0.34,
+  "unrealized_pnl": 0.0,
+  "total_trades": 3,
+  "win_rate": 33.33,
+  "profit_factor": 0.9833,
+  "max_drawdown_pct": -1.99,
+  "tick_count": 500,
+  "daily_stop_count": 0,
+  "risk_rejected_count": 0,
+  "snapshots_saved": 10
+}

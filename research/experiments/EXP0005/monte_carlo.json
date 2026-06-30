@@ -1,0 +1,10 @@
+{
+  "simulations": 1000,
+  "expected_return_pct": -2.05,
+  "worst_drawdown_pct": -6.01,
+  "return_95_ci_lower_pct": -2.05,
+  "return_95_ci_upper_pct": -2.05,
+  "drawdown_95_ci_lower_pct": -6.01,
+  "drawdown_95_ci_upper_pct": -2.06,
+  "probability_of_ruin": 0.0
+}

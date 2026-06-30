@@ -1,0 +1,15 @@
+{
+  "initial_balance": 1000,
+  "final_balance": 1084.95,
+  "total_return_pct": 8.5,
+  "realized_pnl": 84.95,
+  "unrealized_pnl": 0.0,
+  "equity": 1084.95,
+  "total_trades": 72,
+  "win_rate": 37.5,
+  "profit_factor": 1.1746,
+  "max_drawdown_pct": -9.64,
+  "daily_stop_count": 0,
+  "risk_rejected_count": 0,
+  "open_positions": 0
+}

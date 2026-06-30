@@ -1,0 +1,27 @@
+{
+  "initial_balance": 1000,
+  "final_balance": 813.41,
+  "total_return_pct": -18.66,
+  "total_trades": 590,
+  "win_rate": 32.71,
+  "profit_factor": 0.954,
+  "max_drawdown_pct": -41.6,
+  "best_symbol": "XAGUSD",
+  "worst_symbol": "XAUUSD",
+  "trades_by_symbol": {
+    "XAUUSD": 382,
+    "XAGUSD": 69,
+    "BTCUSD": 139
+  },
+  "pnl_by_symbol": {
+    "XAUUSD": -118.76,
+    "XAGUSD": 43.8,
+    "BTCUSD": -111.63
+  },
+  "exposure_summary": {
+    "max_total_open_risk_pct": 0.03,
+    "avg_open_positions": 0.99,
+    "max_buy_exposure": 4695.38,
+    "max_sell_exposure": 4677.6
+  }
+}

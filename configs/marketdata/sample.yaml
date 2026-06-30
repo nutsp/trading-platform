@@ -1,0 +1,12 @@
+provider: csv
+
+symbol: XAGUSD
+
+timeframe: M15
+
+limit: 500
+
+paths:
+  processed_dir: data/processed
+  raw_dir: data/raw
+  raw_file: input.csv
