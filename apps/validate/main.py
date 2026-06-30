@@ -6,8 +6,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import yaml
+
+from apps._bootstrap import load_platform_config, setup_app_logging
 from core.data.validator import validate_candles
-from core.journal.experiment import create_experiment
 from core.validation.metrics import (
     build_validation_summary,
     compute_validation_score,
@@ -17,16 +19,11 @@ from core.validation.out_of_sample import OutOfSampleValidator
 from core.validation.parameter_grid import backtest_with_params
 from core.validation.splitter import DatasetSplitter
 from core.validation.walk_forward import WalkForwardValidator
+from infrastructure.journal.experiment_storage import create_experiment
 from infrastructure.storage.csv.candle_storage import CandleCsvLoader
 from infrastructure.visualization.validation_charts import ValidationChartGenerator
 
-import yaml
-
-
-def load_config() -> dict:
-    config_path = ROOT / "configs" / "default.yaml"
-    with config_path.open(encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+logger = setup_app_logging()
 
 
 def build_parameter_grid(validation_cfg: dict, backtest_cfg: dict) -> dict:
@@ -49,45 +46,48 @@ def build_parameter_grid(validation_cfg: dict, backtest_cfg: dict) -> dict:
     }
 
 
-def print_report(summary: dict, score_result) -> None:
-    print("")
-    print("=" * 60)
-    print("STRATEGY VALIDATION REPORT")
-    print("=" * 60)
-    print(f"Assessment:          {summary['assessment']}")
-    print(f"Verdict:             {summary['verdict']}")
-    print(f"Validation Score:    {summary['validation_score']} / 100")
-    print("")
-    print("Walk-Forward")
-    print(f"  Avg Test PF:       {summary['walk_forward_pf']}")
-    print(f"  Avg Test Return:   {summary['walk_forward_return']}%")
-    print("")
-    print("Out-of-Sample")
-    print(f"  Test PF:           {summary['out_of_sample_pf']}")
-    print(f"  Test Return:       {summary['out_of_sample_return']}%")
-    print("")
-    print("Monte Carlo")
-    print(f"  Ruin Probability:  {summary['monte_carlo_probability_of_ruin'] * 100:.1f}%")
-    print("")
-    print("Score Breakdown")
+def log_report(summary: dict, score_result) -> None:
+    logger.info("")
+    logger.info("=" * 60)
+    logger.info("STRATEGY VALIDATION REPORT")
+    logger.info("=" * 60)
+    logger.info("Assessment:          %s", summary["assessment"])
+    logger.info("Verdict:             %s", summary["verdict"])
+    logger.info("Validation Score:    %s / 100", summary["validation_score"])
+    logger.info("")
+    logger.info("Walk-Forward")
+    logger.info("  Avg Test PF:       %s", summary["walk_forward_pf"])
+    logger.info("  Avg Test Return:   %s%%", summary["walk_forward_return"])
+    logger.info("")
+    logger.info("Out-of-Sample")
+    logger.info("  Test PF:           %s", summary["out_of_sample_pf"])
+    logger.info("  Test Return:       %s%%", summary["out_of_sample_return"])
+    logger.info("")
+    logger.info("Monte Carlo")
+    logger.info(
+        "  Ruin Probability:  %.1f%%",
+        summary["monte_carlo_probability_of_ruin"] * 100,
+    )
+    logger.info("")
+    logger.info("Score Breakdown")
     for criterion, points in score_result.breakdown.items():
-        print(f"  {criterion}: +{points}")
-    print("")
-    print("Interpretation")
+        logger.info("  %s: +%s", criterion, points)
+    logger.info("")
+    logger.info("Interpretation")
     assessment = summary["assessment"]
     if assessment == "Tradable":
-        print("  Strategy shows consistent edge across validation tests.")
+        logger.info("  Strategy shows consistent edge across validation tests.")
     elif assessment == "Stable":
-        print("  Strategy is promising but needs monitoring before deployment.")
+        logger.info("  Strategy is promising but needs monitoring before deployment.")
     elif assessment == "Overfitted":
-        print("  Strategy likely overfit — in-sample gains do not hold out-of-sample.")
+        logger.info("  Strategy likely overfit — in-sample gains do not hold out-of-sample.")
     else:
-        print("  Strategy needs parameter or logic improvements before further testing.")
-    print("=" * 60)
+        logger.info("  Strategy needs parameter or logic improvements before further testing.")
+    logger.info("=" * 60)
 
 
 def main() -> None:
-    config = load_config()
+    config = load_platform_config()
     validation_cfg = config.get("validation", {})
     backtest_cfg = config["backtest"]
 
@@ -182,11 +182,11 @@ def main() -> None:
         experiment_folder / "monte_carlo_distribution.png",
     )
 
-    print(f"Created experiment: {relative_path}")
-    print(f"Walk-forward iterations: {len(walk_forward.iterations)}")
-    print(f"Out-of-sample best config: {oos.best_config_name}")
-    print(f"Monte Carlo simulations: {monte_carlo.simulations}")
-    print_report(summary, score)
+    logger.info("Created experiment: %s", relative_path)
+    logger.info("Walk-forward iterations: %s", len(walk_forward.iterations))
+    logger.info("Out-of-sample best config: %s", oos.best_config_name)
+    logger.info("Monte Carlo simulations: %s", monte_carlo.simulations)
+    log_report(summary, score)
 
 
 def _build_notes(summary, oos, walk_forward, monte_carlo) -> str:

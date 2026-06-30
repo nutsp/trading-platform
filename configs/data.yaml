@@ -1,0 +1,2 @@
+raw_path: data/raw/input.csv
+processed_path: data/processed/candles.csv

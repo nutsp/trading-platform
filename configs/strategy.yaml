@@ -1,0 +1,6 @@
+name: ema_rsi
+use_trend_filter: true
+trend_ema_window: 200
+allowed_hours: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+min_atr: null
+max_atr: null

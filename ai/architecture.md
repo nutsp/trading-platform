@@ -9,26 +9,34 @@ flowchart TB
         A2[validate]
         A3[backtest]
         A4[optimize]
-        A5[plot]
+        A5[papertrade]
+        A6[api]
+    end
+
+    subgraph Agents
+        AG[agents/ — future AI agents]
     end
 
     subgraph Infrastructure
         I1[MT5 CSV Converter]
         I2[Candle CSV Loader/Writer]
         I3[Report Generator]
-        I4[Experiment Folder Generator]
-        I5[Equity Plotter]
+        I4[Experiment Storage]
+        I5[Experiment Reader]
+        I6[Config Loader]
+        I7[Market Data / Broker Adapters]
     end
 
     subgraph Core
         C1[Data Validator]
         C2[Indicators]
-        C3[Strategy]
+        C3[Strategy Protocol]
         C4[Risk]
         C5[Backtest Engine]
         C6[Analytics]
         C7[Optimizer]
-        C8[Journal]
+        C8[Validation]
+        C9[Ports / Interfaces]
     end
 
     A1 --> I1 --> I2
@@ -37,7 +45,23 @@ flowchart TB
     A3 --> C3
     A3 --> C6 --> I3 --> I4
     A4 --> C7 --> C5
-    A5 --> I5
+    A6 --> I5 --> C9
+    AG -.-> I4
+    AG -.-> I5
+```
+
+## Directory Layout
+
+```
+apps/           Entry points only — load config, wire deps, call services
+core/           Pure business logic — no I/O, no framework imports
+infrastructure/ Filesystem, brokers, config, visualization adapters
+agents/         AI agent integration (placeholder)
+research/       Immutable experiment artifacts (EXP0001, EXP0002, …)
+configs/        Split YAML configuration (data, backtest, risk, strategy, …)
+tests/          unit/, integration/, regression/
+ai/             Documentation for AI coding assistants
+dashboard/      Next.js experiment dashboard (reads API)
 ```
 
 ## Core Domain
@@ -57,7 +81,20 @@ The core layer owns all business rules. It operates on in-memory structures (pri
 | `core/backtest` | `BacktestEngine`, `Position`, `BacktestResult` | Event loop over candles |
 | `core/analytics` | `PerformanceSummary`, `build_summary()` | Metrics from backtest output |
 | `core/optimizer` | `OptimizationRunner` | Grid search without I/O |
-| `core/journal` | `ExperimentId`, `next_experiment_id()` | Pure ID logic |
+| `core/validation` | Walk-forward, OOS, Monte Carlo | Strategy robustness tests |
+| `core/journal` | `ExperimentId`, `ExperimentArtifacts` | Pure domain types only |
+| `core/experiment` | `ExperimentService`, models | Dashboard service (no I/O) |
+| `core/ports` | `ExperimentRepository`, `ReportWriter`, … | Abstract interfaces |
+
+### Core Import Rules
+
+Core must **never** import:
+
+- `pathlib`, `os`, `shutil`, `requests`, `yaml`
+- `FastAPI`, `matplotlib`
+- Filesystem APIs or broker SDKs
+
+Core may import: `pandas`, `numpy`, `pydantic`, standard library pure modules.
 
 ### Strategy Protocol
 
@@ -72,16 +109,7 @@ def prepare(self, df: pd.DataFrame) -> pd.DataFrame: ...
 def generate(self, row: pd.Series) -> TradeSignal: ...
 ```
 
-`prepare()` enriches candles with indicators. `generate()` evaluates a single bar and returns a signal. The backtest engine never inspects strategy internals beyond this contract.
-
-### Backtest Flow
-
-1. Strategy prepares indicators on the full candle series
-2. Engine iterates bar-by-bar (no look-ahead on signals)
-3. Open positions are checked for stop-loss / take-profit hits using bar high/low
-4. New signals open positions sized by ATR-based stops and fixed fractional risk
-5. Cooldown and daily loss limits gate further entries
-6. Closed trades and equity snapshots accumulate in `BacktestResult`
+New strategies are added under `core/strategy/` without modifying the backtest engine.
 
 ## Infrastructure Layer
 
@@ -92,20 +120,42 @@ Infrastructure adapts external systems to core types.
 | `MT5CsvConverter` | Tab-separated MT5 export → standard candle schema |
 | `CandleCsvLoader` / `CandleCsvWriter` | Filesystem candle persistence |
 | `ReportGenerator` | Writes trades.csv, equity.csv, summary.json |
-| `ExperimentFolderGenerator` | Creates `research/experiments/EXPxxxx/` with config and notes |
+| `ExperimentFolderGenerator` | Creates immutable `research/experiments/EXPxxxx/` |
+| `ExperimentReader` | Reads experiment artifacts for dashboard API |
+| `ConfigLoader` | Merges split YAML configs from `configs/` |
 | `EquityCurvePlotter` | Matplotlib equity chart |
+| `MarketDataProvider` | Read-only live/historical market data |
+| `ReadOnlyBrokerClient` | Read-only broker connection |
 
 ## Apps Layer
 
 Apps are thin orchestrators:
 
-1. Load YAML config
-2. Load and validate data via infrastructure
-3. Construct strategy and engine from config
-4. Run core logic
-5. Persist artifacts to experiment folder
+1. Configure logging via `apps._bootstrap.setup_app_logging()`
+2. Load merged config via `ConfigLoader`
+3. Load and validate data via infrastructure
+4. Construct strategy and engine from config (dependency injection)
+5. Run core logic
+6. Persist artifacts to experiment folder
 
 No business rules belong in apps.
+
+## Configuration
+
+Split configuration files in `configs/`:
+
+| File | Contents |
+|------|----------|
+| `data.yaml` | Raw/processed dataset paths |
+| `backtest.yaml` | Initial balance |
+| `risk.yaml` | Position sizing, cooldown, daily loss limits |
+| `strategy.yaml` | Strategy parameters |
+| `optimizer.yaml` | Grid search ranges |
+| `validation.yaml` | Walk-forward, OOS, Monte Carlo settings |
+
+Apps load via `ConfigLoader(ROOT / "configs").load()` which merges sections into the structure apps expect.
+
+Domain-specific configs (papertrade, marketdata, broker) remain in subdirectories.
 
 ## Experiment Artifact Contract
 
@@ -114,6 +164,7 @@ Each experiment folder is an immutable research record:
 ```
 EXP0001/
 ├── config.yaml       Full run configuration + timestamp
+├── dataset.json      Source dataset metadata
 ├── summary.json      Standardized performance metrics
 ├── trades.csv        One row per closed trade
 ├── equity.csv        Balance after each closed trade
@@ -121,22 +172,17 @@ EXP0001/
 └── notes.md          Human-readable research log
 ```
 
-Optimization runs additionally produce `optimization.csv` with the full grid results. The best configuration's trades and summary are copied into the standard artifact set.
+Runs never overwrite previous experiments — each creates the next `EXPxxxx` folder.
 
 ## Dependency Rules
 
 ```
 apps → infrastructure → core
-apps → core (for orchestration types only)
+apps → core (orchestration types only)
 infrastructure → core
-core → (pandas, numpy only — no I/O, no plotting)
+core → (pandas, numpy, pydantic — no I/O, no plotting)
+agents → infrastructure, core (future)
 ```
-
-Violations to avoid:
-
-- Importing `pathlib` or `open()` inside `core/`
-- Importing `matplotlib` inside `core/`
-- Putting strategy rules inside apps or infrastructure
 
 ## Extension Points
 
@@ -144,12 +190,18 @@ Violations to avoid:
 |-------------------|-------------------|
 | New data source | Add `infrastructure/datasource/<source>/` |
 | New strategy | Implement `Strategy` in `core/strategy/` |
-| Walk-forward | New app + core module for window splitting |
-| Paper trading | New infrastructure broker adapter + execution app |
-| AI agents | Read/write experiment folders via defined contracts in `ai/` |
+| New broker | Implement `ReadOnlyBrokerClient` in `infrastructure/broker/` |
+| AI agents | Add agent under `agents/`, read/write via `ExperimentRepository` |
+| New app command | Add `apps/<command>/main.py`, wire in Makefile |
 
 ## Testing Strategy
 
-- **Unit tests** on core: validators, indicators, position sizing, experiment ID logic
-- **Integration tests** (future): full backtest on fixture candles
-- **No I/O in core tests** — construct DataFrames in memory
+- **`tests/unit/`** — core validators, indicators, position sizing, experiment ID logic
+- **`tests/integration/`** — paper trading, portfolio, API, market data
+- **`tests/regression/`** — backtest summary must match golden `EXP0001` results
+
+No I/O in core unit tests — construct DataFrames in memory.
+
+## Logging
+
+Apps configure logging at startup. Core never prints. Use `logging` module with levels INFO, WARNING, ERROR, DEBUG.

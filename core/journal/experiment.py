@@ -1,6 +1,5 @@
 import re
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Final
 
 EXPERIMENT_ID_PATTERN: Final[re.Pattern[str]] = re.compile(r"^EXP(\d{4})$")
@@ -27,17 +26,6 @@ class ExperimentId:
         return int(self.value.replace("EXP", ""))
 
 
-def _list_existing_experiment_ids(base_path: Path) -> list[str]:
-    if not base_path.exists():
-        return []
-
-    return sorted(
-        path.name
-        for path in base_path.iterdir()
-        if path.is_dir() and EXPERIMENT_ID_PATTERN.match(path.name)
-    )
-
-
 def next_experiment_id(existing_ids: list[str]) -> ExperimentId:
     numbers = []
     for raw in existing_ids:
@@ -50,23 +38,6 @@ def next_experiment_id(existing_ids: list[str]) -> ExperimentId:
     return ExperimentId.from_number(next_number)
 
 
-def get_next_experiment_id(base_path: str) -> str:
-    existing = _list_existing_experiment_ids(Path(base_path))
-    return next_experiment_id(existing).value
-
-
-def create_experiment(base_path: str) -> Path:
-    root = Path(base_path)
-    experiment_id = get_next_experiment_id(base_path)
-    folder = root / experiment_id
-
-    if folder.exists():
-        raise FileExistsError(f"Experiment folder already exists: {folder}")
-
-    folder.mkdir(parents=True, exist_ok=False)
-    return folder
-
-
 @dataclass(frozen=True)
 class ExperimentArtifacts:
     experiment_id: ExperimentId
@@ -76,6 +47,7 @@ class ExperimentArtifacts:
     equity_file: str = "equity.csv"
     equity_plot_file: str = "equity.png"
     notes_file: str = "notes.md"
+    dataset_file: str = "dataset.json"
     optimization_file: str = "optimization.csv"
     top10_file: str = "top10.csv"
 
@@ -87,6 +59,7 @@ class ExperimentArtifacts:
             self.equity_file,
             self.equity_plot_file,
             self.notes_file,
+            self.dataset_file,
             self.optimization_file,
             self.top10_file,
         )

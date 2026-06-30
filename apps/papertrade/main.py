@@ -6,7 +6,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.data.validator import validate_candles
-from core.journal.experiment import create_experiment
+from infrastructure.journal.experiment_storage import create_experiment
 from core.papertrade.engine import PaperEngineConfig, PaperTradingEngine
 from core.papertrade.report import build_paper_summary
 from core.strategy.ema_rsi import EMARSIStrategy, EMARSIStrategyConfig

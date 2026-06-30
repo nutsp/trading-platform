@@ -1,4 +1,4 @@
-.PHONY: venv install convert validate validate-strategy backtest optimize plot portfolio-backtest papertrade marketdata live-papertrade api dashboard-install dashboard-dev clean test
+.PHONY: venv install convert validate validate-strategy backtest optimize plot portfolio-backtest papertrade marketdata live-papertrade api dashboard-install dashboard-dev clean test test-unit test-integration test-regression
 
 PYTHON := python3
 VENV := .venv
@@ -51,7 +51,16 @@ dashboard-dev:
 	cd dashboard && npm run dev
 
 test:
-	$(PY) -m pytest tests/ -q
+	$(PY) -m pytest tests -v
+
+test-unit:
+	$(PY) -m pytest tests/unit -v
+
+test-integration:
+	$(PY) -m pytest tests/integration -v
+
+test-regression:
+	$(PY) -m pytest tests/regression -v
 
 clean:
 	rm -rf reports

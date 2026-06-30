@@ -7,7 +7,7 @@ from core.experiment.models import (
     TradeRecord,
     ValidationResult,
 )
-from core.experiment.reader import ExperimentReader
+from core.ports.experiment_repository import ExperimentRepository
 
 
 class ExperimentNotFoundError(Exception):
@@ -17,7 +17,7 @@ class ExperimentNotFoundError(Exception):
 
 
 class ExperimentService:
-    def __init__(self, reader: ExperimentReader) -> None:
+    def __init__(self, reader: ExperimentRepository) -> None:
         self.reader = reader
 
     def list_experiments(self) -> list[ExperimentSummary]:

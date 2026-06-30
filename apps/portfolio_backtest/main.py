@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core.journal.experiment import create_experiment
+from infrastructure.journal.experiment_storage import create_experiment
 from core.portfolio.correlation import compute_correlation_matrix
 from core.portfolio.portfolio import PortfolioConfig, PortfolioLimits, SymbolStrategyConfig
 from core.portfolio.portfolio_backtest import PortfolioBacktestEngine

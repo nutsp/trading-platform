@@ -7,30 +7,17 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from apps._bootstrap import load_platform_config, setup_app_logging
 from core.backtest.engine import BacktestConfig, BacktestEngine
 from core.data.validator import validate_candles
-from core.journal.experiment import create_experiment
 from core.optimizer.runner import OptimizationRunner
 from core.strategy.ema_rsi import EMARSIStrategy, EMARSIStrategyConfig
+from infrastructure.journal.experiment_storage import create_experiment
 from infrastructure.storage.csv.candle_storage import CandleCsvLoader
 
 import pandas as pd
 
-CANDLES_PATH = ROOT / "data" / "processed" / "candles.csv"
-EXPERIMENTS_PATH = ROOT / "research" / "experiments"
-
-MIN_ATR_VALUES = [0.03, 0.05, 0.08, 0.10]
-MAX_ATR_VALUES = [0.30, 0.50, 0.80]
-COOLDOWN_BARS_VALUES = [3, 5, 10, 20]
-MAX_DAILY_LOSS_PCT_VALUES = [0.01, 0.02, 0.03]
-ALLOWED_HOURS_PRESETS = {
-    "hA": list(range(7, 21)),
-    "hB": list(range(8, 18)),
-    "hC": list(range(13, 21)),
-}
-
-INITIAL_BALANCE = 1000.0
-RISK_PER_TRADE = 0.01
+logger = setup_app_logging()
 
 
 def build_config_name(
@@ -46,15 +33,17 @@ def build_config_name(
     )
 
 
-def build_parameter_sets() -> list[tuple[str, dict]]:
+def build_parameter_sets(config: dict) -> list[tuple[str, dict]]:
+    optimize_cfg = config["optimize"]
+    backtest_cfg = config["backtest"]
     parameter_sets: list[tuple[str, dict]] = []
 
     for min_atr, max_atr, cooldown_bars, max_daily_loss_pct, (hours_name, allowed_hours) in product(
-        MIN_ATR_VALUES,
-        MAX_ATR_VALUES,
-        COOLDOWN_BARS_VALUES,
-        MAX_DAILY_LOSS_PCT_VALUES,
-        ALLOWED_HOURS_PRESETS.items(),
+        optimize_cfg["min_atr_values"],
+        optimize_cfg["max_atr_values"],
+        optimize_cfg["cooldown_bars_values"],
+        optimize_cfg["max_daily_loss_pct_values"],
+        optimize_cfg["allowed_hours_presets"].items(),
     ):
         config_name = build_config_name(
             min_atr, max_atr, cooldown_bars, max_daily_loss_pct, hours_name
@@ -69,8 +58,8 @@ def build_parameter_sets() -> list[tuple[str, dict]]:
                     "max_daily_loss_pct": max_daily_loss_pct,
                     "allowed_hours": allowed_hours,
                     "allowed_hours_name": hours_name,
-                    "initial_balance": INITIAL_BALANCE,
-                    "risk_per_trade": RISK_PER_TRADE,
+                    "initial_balance": backtest_cfg["initial_balance"],
+                    "risk_per_trade": backtest_cfg["risk_per_trade"],
                 },
             )
         )
@@ -128,7 +117,12 @@ def build_optimization_summary(
     }
 
 
-def build_notes(experiment_id: str, configs_tested: int, best_row: pd.Series) -> str:
+def build_notes(
+    experiment_id: str,
+    configs_tested: int,
+    best_row: pd.Series,
+    optimize_cfg: dict,
+) -> str:
     return f"""# Optimization Experiment {experiment_id}
 
 ## Objective
@@ -137,11 +131,11 @@ Grid search over EMA/RSI strategy parameters to find the best risk-adjusted conf
 
 ## Grid
 
-- min_atr: {MIN_ATR_VALUES}
-- max_atr: {MAX_ATR_VALUES}
-- cooldown_bars: {COOLDOWN_BARS_VALUES}
-- max_daily_loss_pct: {MAX_DAILY_LOSS_PCT_VALUES}
-- allowed_hours: hA (7-20), hB (8-17), hC (13-20)
+- min_atr: {optimize_cfg['min_atr_values']}
+- max_atr: {optimize_cfg['max_atr_values']}
+- cooldown_bars: {optimize_cfg['cooldown_bars_values']}
+- max_daily_loss_pct: {optimize_cfg['max_daily_loss_pct_values']}
+- allowed_hours presets: {list(optimize_cfg['allowed_hours_presets'].keys())}
 
 ## Results
 
@@ -158,9 +152,7 @@ Grid search over EMA/RSI strategy parameters to find the best risk-adjusted conf
 """
 
 
-def print_top_results(results_df: pd.DataFrame, n: int = 10) -> None:
-    print(f"Top {n} Configs")
-    print("=" * 100)
+def log_top_results(results_df: pd.DataFrame, n: int = 10) -> None:
     display_columns = [
         "config_name",
         "profit_factor",
@@ -171,14 +163,20 @@ def print_top_results(results_df: pd.DataFrame, n: int = 10) -> None:
         "final_balance",
         "expectancy",
     ]
-    print(results_df[display_columns].head(n).to_string(index=False))
+    logger.info("Top %s Configs", n)
+    logger.info("=" * 100)
+    logger.info("\n%s", results_df[display_columns].head(n).to_string(index=False))
 
 
 def main() -> None:
-    df = CandleCsvLoader().load(str(CANDLES_PATH))
+    config = load_platform_config()
+    candles_path = ROOT / config["data"]["processed_path"]
+    experiments_path = ROOT / "research" / "experiments"
+
+    df = CandleCsvLoader().load(str(candles_path))
     validate_candles(df)
 
-    parameter_sets = build_parameter_sets()
+    parameter_sets = build_parameter_sets(config)
     runner = OptimizationRunner(
         engine_factory=engine_factory,
         strategy_factory=strategy_factory,
@@ -189,7 +187,7 @@ def main() -> None:
     top10_df = results_df.head(10)
     best_row = results_df.iloc[0]
 
-    experiment_folder = create_experiment(str(EXPERIMENTS_PATH))
+    experiment_folder = create_experiment(str(experiments_path))
     experiment_id = experiment_folder.name
     relative_path = experiment_folder.relative_to(ROOT)
 
@@ -200,13 +198,12 @@ def main() -> None:
     with (experiment_folder / "summary.json").open("w", encoding="utf-8") as handle:
         json.dump(summary, handle, indent=2)
 
-    notes = build_notes(experiment_id, len(results), best_row)
+    notes = build_notes(experiment_id, len(results), best_row, config["optimize"])
     (experiment_folder / "notes.md").write_text(notes, encoding="utf-8")
 
-    print(f"Created experiment: {relative_path}")
-    print(f"Tested {len(results)} configs")
-    print("")
-    print_top_results(results_df)
+    logger.info("Created experiment: %s", relative_path)
+    logger.info("Tested %s configs", len(results))
+    log_top_results(results_df)
 
 
 if __name__ == "__main__":

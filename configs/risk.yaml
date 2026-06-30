@@ -1,0 +1,5 @@
+risk_per_trade: 0.01
+cooldown_bars: 3
+max_daily_loss_pct: 0.03
+stop_atr_multiplier: 1.5
+take_profit_atr_multiplier: 3.0

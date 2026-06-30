@@ -1,49 +1,11 @@
-data:
-  raw_path: data/raw/input.csv
-  processed_path: data/processed/candles.csv
-
-backtest:
-  initial_balance: 1000.0
-  risk_per_trade: 0.01
-  cooldown_bars: 3
-  max_daily_loss_pct: 0.03
-
-strategy:
-  name: ema_rsi
-  use_trend_filter: true
-  trend_ema_window: 200
-  allowed_hours: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-  min_atr: null
-  max_atr: null
-
-optimize:
-  min_atr_values: [0.03, 0.05, 0.08, 0.10]
-  max_atr_values: [0.30, 0.50, 0.80]
-  cooldown_bars_values: [3, 5, 10, 20]
-  max_daily_loss_pct_values: [0.01, 0.02, 0.03]
-  allowed_hours_presets:
-    A: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-    B: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-    C: [13, 14, 15, 16, 17, 18, 19, 20]
-
-validation:
-  train_pct: 0.7
-  test_pct: 0.3
-  pass_score_threshold: 70
-  walk_forward:
-    train_window_days: 90
-    test_window_days: 30
-    step_days: 30
-  monte_carlo:
-    simulations: 1000
-    random_seed: 42
-    ruin_threshold_pct: 50.0
-  parameter_grid:
-    min_atr_values: [0.05, 0.08, 0.10]
-    max_atr_values: [0.30, 0.50, 0.80]
-    cooldown_bars_values: [3, 5, 10]
-    max_daily_loss_pct_values: [0.01, 0.02, 0.03]
-    allowed_hours_presets:
-      hA: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-      hB: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-      hC: [13, 14, 15, 16, 17, 18, 19, 20]
+# Split configuration — loaded by infrastructure.config.loader.ConfigLoader
+#
+# Sections:
+#   data.yaml       — dataset paths
+#   backtest.yaml   — simulation capital settings
+#   risk.yaml       — position sizing and loss limits
+#   strategy.yaml   — strategy parameters
+#   optimizer.yaml  — grid search ranges
+#   validation.yaml — walk-forward, OOS, Monte Carlo settings
+#
+# Apps load the merged config via ConfigLoader, not this file directly.
